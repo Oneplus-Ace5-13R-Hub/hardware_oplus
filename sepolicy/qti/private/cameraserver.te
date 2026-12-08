@@ -1,0 +1,5 @@
+# OplusCameraService (CameraServiceExtImpl::setProcessIOPriority) adjusts the
+# scheduling of the camera client process. Without this, every camera launch
+# logs "avc: denied { setsched } scontext=cameraserver tclass=process" and
+# "setProcessIOPriority: 13-Permission denied".
+allow cameraserver appdomain:process setsched;

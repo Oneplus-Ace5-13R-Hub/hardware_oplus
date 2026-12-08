@@ -1,2 +1,5 @@
 rw_dir_file(system_server, vendor_proc_oplus_scheduler)
 rw_dir_file(system_server, vendor_proc_tri_state_key)
+
+# BatteryService reads the oplus_chg fast_charge / fast_chg_type nodes
+r_dir_file(system_server, vendor_sysfs_usb_supply)
