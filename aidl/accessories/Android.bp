@@ -3,6 +3,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+cc_defaults {
+    name: "vendor.lineage.accessories-support-ndk-defaults",
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+    ],
+    vendor: true,
+}
+
 cc_binary {
     name: "vendor.lineage.accessories-service.oplus",
     defaults: ["vendor.lineage.accessories-support-ndk-defaults"],
