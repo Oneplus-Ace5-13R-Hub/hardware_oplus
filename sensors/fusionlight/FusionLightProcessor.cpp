@@ -23,12 +23,18 @@ namespace {
 constexpr size_t kMaxScreenSamples = 5;
 constexpr int64_t kSampleGracePeriods = 2;
 constexpr int64_t kCaptureStallPeriods = 8;
+// The vendor reports the ALS integration duration in milliseconds. Anything above
+// this is treated as invalid and we fall back to the event timestamp.
+constexpr auto kMaxIntegrationTime = 1s;
 
 struct PendingEvent {
     Event event;
     Channels raw_channels = Channels::Zero();
     int32_t brightness = 0;
     bool dc_mode = false;
+    // Start of the ALS exposure window (event time minus integration duration). CWB
+    // frames completed before this instant match the exposure being reported.
+    std::chrono::nanoseconds integration_start{0};
 };
 
 int FindRange(const std::vector<ValueRange>& ranges, double value) {
@@ -309,8 +315,20 @@ std::optional<double> CalculateViewLux(const FusionConfig& config,
     return CalculateLux(config, compensated, brightness, false);
 }
 
-std::optional<CwbSample> SelectScreenSample(std::chrono::nanoseconds event_time,
-                                            const std::deque<CwbSample>& samples) {
+std::optional<CwbSample> SelectScreenSample(
+        std::chrono::nanoseconds integration_start, std::chrono::nanoseconds event_time,
+        const std::deque<CwbSample>& samples) {
+    // The vendor reports the ALS integration duration; the last CWB frame completed
+    // before exposure began is the best match for the lux being reported. Fall back
+    // to the event timestamp when the integration duration is invalid or newer than
+    // the event itself.
+    if (integration_start.count() > 0 && integration_start <= event_time) {
+        for (auto sample = samples.rbegin(); sample != samples.rend(); ++sample) {
+            if (sample->frame_end <= integration_start) {
+                return *sample;
+            }
+        }
+    }
     for (auto sample = samples.rbegin(); sample != samples.rend(); ++sample) {
         if (sample->frame_end <= event_time) {
             return *sample;
@@ -380,7 +398,8 @@ struct FusionLightProcessor::SharedState {
 
     bool updateCalibrationLocked(PendingEvent& pending_event) {
         const auto event_time = std::chrono::nanoseconds(pending_event.event.timestamp);
-        const auto sample = SelectScreenSample(event_time, screen_samples);
+        const auto sample =
+                SelectScreenSample(pending_event.integration_start, event_time, screen_samples);
         if (!sample.has_value()) {
             return false;
         }
@@ -591,6 +610,20 @@ void FusionLightProcessor::process(const Event& event, int32_t fusion_light_hand
     // Bit 1 of the event flags reports DC dimming.
     const bool dc_mode = static_cast<int32_t>(event.u.data[2]) & 0x2;
 
+    // The vendor reports the ALS integration duration in milliseconds in data[1].
+    // The exposure began integration_start before the event timestamp; CWB frames
+    // completed before exposure began best match the lux being reported.
+    std::chrono::nanoseconds integration_start{0};
+    if (event.u.data[1] > 0) {
+        const auto integration =
+                std::chrono::duration<double, std::milli>(static_cast<double>(event.u.data[1]));
+        if (integration.count() > 0.0 && integration <= kMaxIntegrationTime &&
+            integration < event_time) {
+            integration_start = event_time - std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                                  integration);
+        }
+    }
+
     bool available;
     bool screen_capture = false;
     {
@@ -655,7 +688,7 @@ void FusionLightProcessor::process(const Event& event, int32_t fusion_light_hand
         }
         state_->finishWaitingLocked();
         PendingEvent pending_event{std::move(fusion_light_event), raw_channels, brightness,
-                                   dc_mode};
+                                   dc_mode, integration_start};
         if (state_->updateCalibrationLocked(pending_event)) {
             state_->enqueueDeliveryLocked(std::move(pending_event.event));
         } else if (state_->cwb_failed) {
