@@ -1,5 +1,7 @@
 # Audio
 ro.vendor.oplus.audiodriver.operator    u:object_r:vendor_audio_debug_prop:s0
+ro.vendor.oplus.feature.mute_left_spk   u:object_r:vendor_audio_prop:s0
+ro.vendor.oplus.operator                u:object_r:exported_system_prop:s0
 
 # Camera
 ro.vendor.camera.res.          u:object_r:vendor_camera_prop:s0
@@ -9,7 +11,10 @@ vendor.oplus.camera.           u:object_r:vendor_camera_prop:s0
 vendor.oppo.camera.            u:object_r:vendor_camera_prop:s0
 
 # Display
+persist.vendor.oplus.display.    u:object_r:vendor_display_prop:s0
+ro.vendor.oplus.display.         u:object_r:vendor_display_prop:s0
 vendor.dps.dump.composerpid    u:object_r:vendor_display_prop:s0
+vendor.oplus.display.            u:object_r:vendor_display_prop:s0
 
 # Dolby Vision
 persist.vendor.dolbyv.    u:object_r:vendor_dolby_vision_prop:s0
@@ -46,6 +51,7 @@ vendor.oplus.nfc.fw.version    u:object_r:vendor_nfc_nq_prop:s0
 
 # Radio
 odm.ril.radio.status.                 u:object_r:vendor_radio_prop:s0
+persist.vendor.oplus.icc.             u:object_r:vendor_radio_prop:s0
 persist.vendor.oplus.radio.           u:object_r:vendor_radio_prop:s0
 ro.vendor.oplus.mdmfeature            u:object_r:vendor_radio_prop:s0
 ro.vendor.oplus.radio.                u:object_r:vendor_radio_prop:s0
@@ -60,10 +66,38 @@ vendor.gsm.serial         u:object_r:vendor_nw_exported_system_prop:s0
 vendor.oplus.secure_element.    u:object_r:vendor_oplus_se_prop:s0
 
 # Sensors
+persist.vendor.oplus.sensor.    u:object_r:vendor_sensors_prop:s0
 ro.vendor.oplus.sensor.    u:object_r:vendor_sensors_prop:s0
 ro.oplus.fusionlight       u:object_r:exported_default_prop:s0
 ro.display.underscreen.lightsensor.support u:object_r:exported_default_prop:s0
 persist.alpha.drop_fusion_hard_zero u:object_r:exported_default_prop:s0
+
+# Non-camera properties shadowed by the camera broad oplus prefixes in
+# vendor/oplus/camera/sepolicy/vendor/property_contexts. Label them with their
+# real types so system_server, cameraserver and vendor services can read them.
+ro.oplus.appfeature.file.scan           u:object_r:exported_system_prop:s0 exact string
+ro.oplus.camera.thirdcap.refactor       u:object_r:exported_system_prop:s0 exact string
+ro.oplus.camera.video.beauty.switch     u:object_r:exported_system_prop:s0 exact string
+ro.oplus.camera.video_beauty.prefix     u:object_r:exported_system_prop:s0 exact string
+ro.oplus.connectivity.prevision_build   u:object_r:exported_system_prop:s0 exact string
+ro.oplus.cust.ver                       u:object_r:exported_system_prop:s0 exact string
+ro.oplus.flashlight.rio.switch          u:object_r:exported_system_prop:s0 exact string
+ro.oplus.image.system_ext.area          u:object_r:exported_system_prop:s0 exact string
+ro.oplus.system.camera.flashlight       u:object_r:exported_system_prop:s0 exact string
+ro.oplus.system.camera.name             u:object_r:exported_system_prop:s0 exact string
+ro.oplus.use.local_certificate          u:object_r:exported_system_prop:s0 exact string
+ro.oplus.version.base                   u:object_r:exported_system_prop:s0 exact string
+persist.vendor.oplus.rtsar.licenses     u:object_r:vendor_default_prop:s0 exact string
+persist.vendor.oplus.tddsawless.licenses u:object_r:vendor_default_prop:s0 exact string
+ro.vendor.oplus.version                 u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.biometrics.fingerprint.boot_completed u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.boot_complete              u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.cryptoeng.need_init        u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.hightemp.shutdown          u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.ifaa.need_init             u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.soccp_logger               u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.under.water.camera.status  u:object_r:vendor_default_prop:s0 exact string
+vendor.oplus.wifi.dump.status           u:object_r:vendor_default_prop:s0 exact string
 
 # Thermal
 vendor.thermal-engine.completed    u:object_r:vendor_thermal_engine_prop:s0
