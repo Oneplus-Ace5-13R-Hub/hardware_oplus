@@ -61,6 +61,9 @@ vendor.oplus.secure_element.    u:object_r:vendor_oplus_se_prop:s0
 
 # Sensors
 ro.vendor.oplus.sensor.    u:object_r:vendor_sensors_prop:s0
+ro.oplus.fusionlight       u:object_r:exported_default_prop:s0
+ro.display.underscreen.lightsensor.support u:object_r:exported_default_prop:s0
+persist.alpha.drop_fusion_hard_zero u:object_r:exported_default_prop:s0
 
 # Thermal
 vendor.thermal-engine.completed    u:object_r:vendor_thermal_engine_prop:s0
